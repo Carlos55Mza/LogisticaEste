@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logística Este - Pedidos 📦</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <style>
+        :root {
+            --glass: rgba(255, 255, 255, 0.12);
+            --glass-border: rgba(255, 255, 255, 0.25);
+            --text-light: #ffffff;
+        }
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            background-attachment: fixed;
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-light);
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 500px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin: 0;
+            text-transform: uppercase;
+        }
+        .card-producto {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+        .prod-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .prod-icon {
+            font-size: 35px;
+            color: #74b9ff;
+        }
+        .prod-detalles div:first-child {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .prod-detalles div:last-child {
+            font-size: 0.85rem;
+            color: #ffeaa7;
+            margin-top: 2px;
+        }
+        .contador {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .btn-cont {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-cont:hover { background: rgba(255, 255, 255, 0.3); }
+        .cant-val {
+            font-size: 1.2rem;
+            font-weight: 800;
+            min-width: 25px;
+            text-align: center;
+        }
+        .form-datos {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        .form-group select option { background: #1e3c72; }
+        .btn-enviar {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #00b894, #00cec9);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-weight: 800;
+            font-size: 1.1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(0, 184, 148, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Logística Este</h1>
+        <p style="opacity: 0.8; margin-top: 5px;">Distribuidora a Granel 📦</p>
+    </div>
+
+    <form action="https://formspree.io/f/tuyo" method="POST" id="form-pedido">
+        
+        <div class="card-producto">
+            <div class="prod-info">
+                <span class="material-symbols-outlined prod-icon">local_cafe</span>
+                <div class="prod-detalles">
+                    <div>Yerba Mate</div>
+                    <div>Fraccionado x 1 Kg</div>
+                </div>
+            </div>
+            <div class="contador">
+                <button type="button" class="btn-cont" onclick="cambiarCant('yerba', -1)">-</button>
+                <span class="cant-val" id="txt-yerba">0</span>
+                <input type="hidden" name="Cantidad Yerba (Kg)" id="input-yerba" value="0">
+                <button type="button" class="btn-cont" onclick="cambiarCant('yerba', 1)">+</button>
+            </div>
+        </div>
+
+        <div class="card-producto">
+            <div class="prod-info">
+                <span class="material-symbols-outlined prod-icon">rice_bowl</span>
+                <div class="prod-detalles">
+                    <div>Azúcar Común</div>
+                    <div>Fraccionado x 1 Kg</div>
+                </div>
+            </div>
+            <div class="contador">
+                <button type="button" class="btn-cont" onclick="cambiarCant('azucar', -1)">-</button>
+                <span class="cant-val" id="txt-azucar">0</span>
+                <input type="hidden" name="Cantidad Azúcar (Kg)" id="input-azucar" value="0">
+                <button type="button" class="btn-cont" onclick="cambiarCant('azucar', 1)">+</button>
+            </div>
+        </div>
+
+        <div class="card-producto">
+            <div class="prod-info">
+                <span class="material-symbols-outlined prod-icon">sanitizer</span>
+                <div class="prod-detalles">
+                    <div>Jabón Líquido</div>
+                    <div>Bidón Familiar x 5 Litros</div>
+                </div>
+            </div>
+            <div class="contador">
+                <button type="button" class="btn-cont" onclick="cambiarCant('jabon', -1)">-</button>
+                <span class="cant-val" id="txt-jabon">0</span>
+                <input type="hidden" name="Cantidad Jabón (Garrafas 5L)" id="input-jabon" value="0">
+                <button type="button" class="btn-cont" onclick="cambiarCant('jabon', 1)">+</button>
+            </div>
+        </div>
+
+        <div class="form-datos">
+            <div class="form-group">
+                <label>Nombre / Comercio</label>
+                <input type="text" name="Nombre Cliente" required placeholder="Ej: Almacén de Juan">
+            </div>
+            <div class="form-group">
+                <label>Dirección de Entrega</label>
+                <input type="text" name="Dirección" required placeholder="Calle y Número">
+            </div>
+            <div class="form-group">
+                <label>Zona de Reparto</label>
+                <select name="Zona" required>
+                    <option value="San Martín Centro">San Martín Centro</option>
+                    <option value="Palmira">Palmira</option>
+                    <option value="Chapanay">Chapanay</option>
+                    <option value="Buen Orden">Buen Orden</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-enviar">Confirmar Pedido 🚀</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function cambiarCant(id, mod) {
+        let txt = document.getElementById('txt-' + id);
+        let input = document.getElementById('input-' + id);
+        let actual = parseInt(txt.innerText);
+        let nuevo = actual + mod;
+        if (nuevo >= 0) {
+            txt.innerText = nuevo;
+            input.value = nuevo;
+        }
+    }
+</script>
+</body>
+</html>
