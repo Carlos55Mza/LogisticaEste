@@ -21,10 +21,7 @@
             display: flex;
             justify-content: center;
         }
-        .container {
-            width: 100%;
-            max-width: 600px;
-        }
+        .container { width: 100%; max-width: 600px; }
         .header {
             text-align: center;
             margin-bottom: 30px;
@@ -63,6 +60,7 @@
             border-radius: 20px;
             padding: 25px;
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
         }
         .zona-titulo {
             font-size: 1.3rem;
@@ -75,6 +73,26 @@
             align-items: center;
             gap: 10px;
         }
+        .card-pedido-entrante {
+            background: rgba(255, 255, 255, 0.08);
+            border-left: 4px solid #00b894;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        .btn-limpiar {
+            background: rgba(255, 118, 117, 0.2);
+            border: 1px solid rgba(255, 118, 117, 0.4);
+            color: #ff7675;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .btn-limpiar:hover { background: rgba(255, 118, 117, 0.3); }
     </style>
 </head>
 <body>
@@ -86,19 +104,19 @@
     </div>
 
     <div class="grid-zonas">
-        <button class="btn-zona" onclick="filtrarZona('Palmira', 'local_shipping')">
+        <button class="btn-zona" onclick="filtrarZona('Palmira')">
             <span class="material-symbols-outlined" style="color: #74b9ff;">rv_hookup</span>
             Palmira
         </button>
-        <button class="btn-zona" onclick="filtrarZona('Chapanay', 'navigation')">
+        <button class="btn-zona" onclick="filtrarZona('Chapanay')">
             <span class="material-symbols-outlined" style="color: #ff7675;">explore</span>
             Chapanay
         </button>
-        <button class="btn-zona" onclick="filtrarZona('Buen Orden', 'map')">
+        <button class="btn-zona" onclick="filtrarZona('Buen Orden')">
             <span class="material-symbols-outlined" style="color: #55efc4;">home_storage</span>
             Buen Orden
         </button>
-        <button class="btn-zona" onclick="filtrarZona('San Martín Centro', 'location_on')">
+        <button class="btn-zona" onclick="filtrarZona('San Martín Centro')">
             <span class="material-symbols-outlined" style="color: #ffeaa7;">domain</span>
             San Martín Centro
         </button>
@@ -110,13 +128,19 @@
             <span id="din-zona">Seleccioná una Zona</span>
         </div>
         <p style="opacity: 0.8; font-size: 0.95rem; line-height: 1.6;" id="din-desc">
-            Al tocar una zona de arriba, acá ordenás mentalmente los despachos pendientes que te llegaron al correo para armar la carga del camión eficientemente.
+            Al tocar una zona de arriba, acá vas a filtrar las sugerencias logísticas y vas a ver los pedidos simulados que ingresaron en tiempo real desde la aplicación del cliente.
         </p>
+        
+        <div id="contenedor-pedidos"></div>
     </div>
 </div>
 
 <script>
-    function filtrarZona(nombre, icono) {
+    // Variable global para recordar qué zona tiene seleccionada el administrador en pantalla
+    let zonaActual = "";
+
+    function filtrarZona(nombre) {
+        zonaActual = nombre;
         document.getElementById('din-zona').innerText = "Ruta: " + nombre;
         document.getElementById('din-icon').innerText = "local_shipping";
         
@@ -131,7 +155,81 @@
             desc = "<strong>Sugerencia de Carga:</strong> Circuito urbano céntrico. Manejá entregas chicas y dinámicas con paradas rápidas en comercios minoristas.";
         }
         document.getElementById('din-desc').innerHTML = desc;
+
+        // Renderizar pedidos de la zona seleccionada
+        actualizarPedidosZona(nombre);
     }
+
+    function actualizarPedidosZona(zonaSeleccionada) {
+        if (!zonaSeleccionada) return;
+        
+        const contenedor = document.getElementById('contenedor-pedidos');
+        contenedor.innerHTML = ""; // Limpiamos pantalla
+        
+        // Leemos el almacenamiento compartido generado por el cliente
+        let listaPedidos = JSON.parse(localStorage.getItem('pedidos_logistica')) || [];
+        
+        // Filtramos los pedidos que correspondan a la zona actual activa
+        let pedidosFiltrados = listaPedidos.filter(p => p.zona === zonaSeleccionada);
+        
+        if(pedidosFiltrados.length === 0) {
+            contenedor.innerHTML = `<p style="opacity:0.5; font-style:italic; margin-top:15px;">No hay pedidos simulados pendientes para esta zona.</p>`;
+            return;
+        }
+
+        contenedor.innerHTML = `<h3 style="font-size:1.1rem; color:#00b894; margin-top:20px; border-top: 1px dashed rgba(255,255,255,0.2); padding-top:15px;">📦 Pedidos Recibidos para esta Ruta:</h3>`;
+        
+        pedidosFiltrados.forEach((pedido, indiceOriginal) => {
+            // Construcción dinámica del desglose de productos comprados
+            let detalleProductos = [];
+            if (pedido.yerba && pedido.yerba > 0) detalleProductos.push(`🌱 Yerba: ${pedido.yerba} Kg`);
+            if (pedido.azucar && pedido.azucar > 0) detalleProductos.push(`📦 Azúcar: ${pedido.azucar} Kg`);
+            if (pedido.jabon && pedido.jabon > 0) detalleProductos.push(`🧴 Jabón: ${pedido.jabon} Garrafas`);
+
+            // Por si agregás nuevos ítems dinámicos genéricos en el futuro al objeto pedido
+            let itemsTexto = detalleProductos.length > 0 ? detalleProductos.join(' | ') : 'Sin artículos seleccionados';
+
+            let item = document.createElement('div');
+            item.className = 'card-pedido-entrante';
+            item.innerHTML = `
+                <strong>🏢 Comercio:</strong> ${pedido.cliente}<br>
+                <strong>📍 Dirección:</strong> ${pedido.direccion}<br>
+                <strong>📅 Hora:</strong> ${pedido.fecha}<br>
+                <div style="margin-top:8px; font-size:0.9rem; color:#ffeaa7;">
+                    ${itemsTexto}
+                </div>
+            `;
+            contenedor.appendChild(item);
+        });
+
+        // Agregamos botón táctico para limpiar la hoja de ruta actual una vez despachada
+        let botonLimpiar = document.createElement('button');
+        botonLimpiar.className = 'btn-limpiar';
+        botonLimpiar.innerText = `🧹 Despachar y Limpiar Ruta ${zonaSeleccionada}`;
+        botonLimpiar.onclick = () => limpiarRutaEspecifica(zonaSeleccionada);
+        contenedor.appendChild(botonLimpiar);
+    }
+
+    // Remueve únicamente los pedidos correspondientes a la zona activa del localStorage
+    function limpiarRutaEspecifica(zonaALimpiar) {
+        if(confirm(`¿Confirmás que ya armaste la hoja de ruta y querés archivar los pedidos de ${zonaALimpiar}?`)) {
+            let listaPedidos = JSON.parse(localStorage.getItem('pedidos_logistica')) || [];
+            // Nos quedamos con todo lo que NO sea de esta zona
+            let listaFiltrada = listaPedidos.filter(p => p.zona !== zonaALimpiar);
+            localStorage.setItem('pedidos_logistica', JSON.stringify(listaFiltrada));
+            
+            // Refrescamos la visualización actual
+            actualizarPedidosZona(zonaALimpiar);
+        }
+    }
+
+    // ESCUCHADOR EN VIVO (MÁGICO): 
+    // Si la app del cliente genera un pedido en otra pestaña, impacta acá de inmediato sin tocar F5
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'pedidos_logistica' && zonaActual !== "") {
+            actualizarPedidosZona(zonaActual);
+        }
+    });
 </script>
 </body>
 </html>

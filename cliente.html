@@ -21,57 +21,41 @@
             display: flex;
             justify-content: center;
         }
-        .container {
-            width: 100%;
-            max-width: 500px;
+        .container { width: 100%; max-width: 500px; }
+        .header { text-align: center; margin-bottom: 25px; }
+        .header h1 { font-size: 1.8rem; font-weight: 800; letter-spacing: 2px; margin: 0; text-transform: uppercase; }
+        
+        /* Contenedor scrolleable dinámico para el catálogo */
+        .catalogo-scroll {
+            max-height: 380px;
+            overflow-y: auto;
+            padding-right: 5px;
+            margin-bottom: 15px;
         }
-        .header {
-            text-align: center;
-            margin-bottom: 25px;
-        }
-        .header h1 {
-            font-size: 1.8rem;
-            font-weight: 800;
-            letter-spacing: 2px;
-            margin: 0;
-            text-transform: uppercase;
-        }
+        /* Estilizado del scrollbar para que quede estético */
+        .catalogo-scroll::-webkit-scrollbar { width: 6px; }
+        .catalogo-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 10px; }
+        .catalogo-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+
         .card-producto {
             background: var(--glass);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid var(--glass-border);
             border-radius: 20px;
-            padding: 20px;
-            margin-bottom: 15px;
+            padding: 15px 20px;
+            margin-bottom: 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
         }
-        .prod-info {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-        .prod-icon {
-            font-size: 35px;
-            color: #74b9ff;
-        }
-        .prod-detalles div:first-child {
-            font-weight: bold;
-            font-size: 1.1rem;
-        }
-        .prod-detalles div:last-child {
-            font-size: 0.85rem;
-            color: #ffeaa7;
-            margin-top: 2px;
-        }
-        .contador {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+        .prod-info { display: flex; align-items: center; gap: 15px; width: 65%; }
+        .prod-icon { font-size: 35px; color: #74b9ff; }
+        .prod-detalles div:first-child { font-weight: bold; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .prod-detalles div:last-child { font-size: 0.8rem; color: #ffeaa7; margin-top: 2px; }
+        
+        .contador { display: flex; align-items: center; gap: 12px; }
         .btn-cont {
             background: rgba(255, 255, 255, 0.2);
             border: none;
@@ -85,12 +69,8 @@
             transition: background 0.2s;
         }
         .btn-cont:hover { background: rgba(255, 255, 255, 0.3); }
-        .cant-val {
-            font-size: 1.2rem;
-            font-weight: 800;
-            min-width: 25px;
-            text-align: center;
-        }
+        .cant-val { font-size: 1.2rem; font-weight: 800; min-width: 25px; text-align: center; }
+        
         .form-datos {
             background: var(--glass);
             backdrop-filter: blur(12px);
@@ -99,17 +79,8 @@
             padding: 20px;
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
         }
-        .form-group {
-            margin-bottom: 15px;
-        }
-        .form-group label {
-            display: block;
-            font-size: 0.85rem;
-            font-weight: bold;
-            text-transform: uppercase;
-            margin-bottom: 5px;
-            letter-spacing: 1px;
-        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: bold; text-transform: uppercase; margin-bottom: 5px; letter-spacing: 1px; }
         .form-group input, .form-group select {
             width: 100%;
             padding: 12px;
@@ -119,8 +90,11 @@
             color: white;
             font-size: 1rem;
             box-sizing: border-box;
+            outline: none;
         }
-        .form-group select option { background: #1e3c72; }
+        .form-group input::placeholder { color: rgba(255,255,255,0.6); }
+        .form-group select option { background: #1e3c72; color: white; }
+        
         .btn-enviar {
             width: 100%;
             padding: 15px;
@@ -136,6 +110,7 @@
             margin-top: 10px;
             box-shadow: 0 4px 15px rgba(0, 184, 148, 0.4);
         }
+        .btn-enviar:hover { opacity: 0.95; }
     </style>
 </head>
 <body>
@@ -146,68 +121,27 @@
         <p style="opacity: 0.8; margin-top: 5px;">Distribuidora a Granel 📦</p>
     </div>
 
-    <form action="https://formspree.io/f/tuyo" method="POST" id="form-pedido">
+    <div class="form-group" style="margin-bottom: 15px;">
+        <input type="text" id="buscador-cliente" placeholder="🔍 Buscar productos en el catálogo..." oninput="renderCatalogoDinamico()">
+    </div>
+
+    <form id="form-pedido" onsubmit="procesarPedidoCliente(event)">
         
-        <div class="card-producto">
-            <div class="prod-info">
-                <span class="material-symbols-outlined prod-icon">local_cafe</span>
-                <div class="prod-detalles">
-                    <div>Yerba Mate</div>
-                    <div>Fraccionado x 1 Kg</div>
-                </div>
+        <div class="catalogo-scroll" id="contenedor-productos">
             </div>
-            <div class="contador">
-                <button type="button" class="btn-cont" onclick="cambiarCant('yerba', -1)">-</button>
-                <span class="cant-val" id="txt-yerba">0</span>
-                <input type="hidden" name="Cantidad Yerba (Kg)" id="input-yerba" value="0">
-                <button type="button" class="btn-cont" onclick="cambiarCant('yerba', 1)">+</button>
-            </div>
-        </div>
-
-        <div class="card-producto">
-            <div class="prod-info">
-                <span class="material-symbols-outlined prod-icon">rice_bowl</span>
-                <div class="prod-detalles">
-                    <div>Azúcar Común</div>
-                    <div>Fraccionado x 1 Kg</div>
-                </div>
-            </div>
-            <div class="contador">
-                <button type="button" class="btn-cont" onclick="cambiarCant('azucar', -1)">-</button>
-                <span class="cant-val" id="txt-azucar">0</span>
-                <input type="hidden" name="Cantidad Azúcar (Kg)" id="input-azucar" value="0">
-                <button type="button" class="btn-cont" onclick="cambiarCant('azucar', 1)">+</button>
-            </div>
-        </div>
-
-        <div class="card-producto">
-            <div class="prod-info">
-                <span class="material-symbols-outlined prod-icon">sanitizer</span>
-                <div class="prod-detalles">
-                    <div>Jabón Líquido</div>
-                    <div>Bidón Familiar x 5 Litros</div>
-                </div>
-            </div>
-            <div class="contador">
-                <button type="button" class="btn-cont" onclick="cambiarCant('jabon', -1)">-</button>
-                <span class="cant-val" id="txt-jabon">0</span>
-                <input type="hidden" name="Cantidad Jabón (Garrafas 5L)" id="input-jabon" value="0">
-                <button type="button" class="btn-cont" onclick="cambiarCant('jabon', 1)">+</button>
-            </div>
-        </div>
 
         <div class="form-datos">
             <div class="form-group">
                 <label>Nombre / Comercio</label>
-                <input type="text" name="Nombre Cliente" required placeholder="Ej: Almacén de Juan">
+                <input type="text" id="cliente-nombre" required placeholder="Ej: Almacén de Juan">
             </div>
             <div class="form-group">
                 <label>Dirección de Entrega</label>
-                <input type="text" name="Dirección" required placeholder="Calle y Número">
+                <input type="text" id="cliente-direccion" required placeholder="Calle y Número">
             </div>
             <div class="form-group">
                 <label>Zona de Reparto</label>
-                <select name="Zona" required>
+                <select id="cliente-zona" required>
                     <option value="San Martín Centro">San Martín Centro</option>
                     <option value="Palmira">Palmira</option>
                     <option value="Chapanay">Chapanay</option>
@@ -220,16 +154,150 @@
 </div>
 
 <script>
-    function cambiarCant(id, mod) {
-        let txt = document.getElementById('txt-' + id);
-        let input = document.getElementById('input-' + id);
-        let actual = parseInt(txt.innerText);
+    // Conexión directa a la base de datos local del depósito compartido
+    let inventario = JSON.parse(localStorage.getItem("le_inventory_v3")) || [];
+    
+    // Diccionario temporal para guardar las cantidades elegidas por el cliente en la sesión
+    let carritoCantidades = {};
+
+    // Función para renderizar el catálogo dinámicamente con scroll y buscador
+    function renderCatalogoDinamico() {
+        const contenedor = document.getElementById("contenedor-productos");
+        const filtro = document.getElementById("buscador-cliente").value.toLowerCase();
+        contenedor.innerHTML = "";
+
+        // Filtramos para mostrar solo productos fraccionados aptos para el cliente y que tengan stock
+        const productosAptos = inventario.filter(p => 
+            p.subcategoria !== "Materia Prima (A Granel)" && 
+            p.stock > 0 &&
+            (p.nombre.toLowerCase().includes(filtro) || p.marca.toLowerCase().includes(filtro))
+        );
+
+        if (productosAptos.length === 0) {
+            contenedor.innerHTML = `<div style="text-align:center; padding:20px; opacity:0.7; font-size:0.95rem;">No hay artículos disponibles con ese nombre.</div>`;
+            return;
+        }
+
+        productosAptos.forEach(p => {
+            // Inicializamos la cantidad en 0 en el carrito si no existía antes
+            if (carritoCantidades[p.id] === undefined) {
+                carritoCantidades[p.id] = 0;
+            }
+
+            // Asignamos ícono estético de Material Symbols dependiendo de lo que sea
+            let icono = "box";
+            if (p.rubro === "Almacén") {
+                icono = p.subcategoria.includes("Yerbas") ? "local_cafe" : "rice_bowl";
+            } else if (p.rubro === "Limpieza") {
+                icono = "sanitizer";
+            }
+
+            contenedor.innerHTML += `
+                <div class="card-producto">
+                    <div class="prod-info">
+                        <span class="material-symbols-outlined prod-icon">${icono}</span>
+                        <div class="prod-detalles">
+                            <div>${p.nombre}</div>
+                            <div>${p.marca} • ${p.bulto} • <b>$${p.precio.toFixed(2)}</b></div>
+                        </div>
+                    </div>
+                    <div class="contador">
+                        <button type="button" class="btn-cont" onclick="modificarCantidad('${p.id}', -1)">-</button>
+                        <span class="cant-val" id="txt-${p.id}">${carritoCantidades[p.id]}</span>
+                        <button type="button" class="btn-cont" onclick="modificarCantidad('${p.id}', 1)">+</button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    // Maneja los botones + y - validando contra el stock del depósito central
+    function modificarCantidad(id, mod) {
+        const producto = inventario.find(p => p.id === id);
+        if (!producto) return;
+
+        let actual = carritoCantidades[id] || 0;
         let nuevo = actual + mod;
+
         if (nuevo >= 0) {
-            txt.innerText = nuevo;
-            input.value = nuevo;
+            if (nuevo > producto.stock) {
+                alert(`Disculpas, solo disponemos de ${producto.stock} unidades de este artículo en depósito.`);
+                return;
+            }
+            carritoCantidades[id] = nuevo;
+            document.getElementById(`txt-${id}`).innerText = nuevo;
         }
     }
+
+    // Procesa el pedido impactando en la base de datos unificada
+    function procesarPedidoCliente(e) {
+        e.preventDefault();
+
+        // Validar que haya elegido al menos un producto
+        let tieneItems = Object.values(carritoCantidades).some(cant => cant > 0);
+        if (!tieneItems) {
+            alert("Por favor, selecciona al menos 1 producto antes de confirmar el pedido.");
+            return;
+        }
+
+        const clienteNombre = document.getElementById('cliente-nombre').value.trim();
+        const direccion = document.getElementById('cliente-direccion').value.trim();
+        const zona = document.getElementById('cliente-zona').value;
+
+        // Recuperamos los datos históricos compartidos de la administración
+        let historialVentas = JSON.parse(localStorage.getItem("le_sales_v3")) || [];
+        let listaClientes = JSON.parse(localStorage.getItem("le_clients_v3")) || [];
+
+        let totalPedido = 0;
+
+        // Iteramos sobre lo seleccionado para descontar stock y calcular montos
+        for (const id in carritoCantidades) {
+            const cantidadPedida = carritoCantidades[id];
+            if (cantidadPedida > 0) {
+                let pIdx = inventario.findIndex(p => p.id === id);
+                if (pIdx > -1) {
+                    // 1. Descontamos stock del galpón central
+                    inventario[pIdx].stock -= cantidadPedida;
+                    
+                    let subtotalItem = inventario[pIdx].precio * cantidadPedida;
+                    totalPedido += subtotalItem;
+
+                    // 2. Insertamos la orden detallada en el historial general de auditoría
+                    historialVentas.unshift({
+                        fecha: new Date().toLocaleString(),
+                        cliente: `${clienteNombre} (${zona})`,
+                        producto: inventario[pIdx].nombre,
+                        cantidad: `${cantidadPedida} bultos`,
+                        condicion: "Cuenta Corriente",
+                        total: subtotalItem
+                    });
+                }
+            }
+        }
+
+        // 3. Cargamos el saldo acumulado a la cuenta corriente del cliente
+        let cIdx = listaClientes.findIndex(c => c.nombre.toLowerCase() === clienteNombre.toLowerCase());
+        if (cIdx > -1) {
+            listaClientes[cIdx].deuda += totalPedido;
+        } else {
+            listaClientes.push({ nombre: clienteNombre, deuda: totalPedido });
+        }
+
+        // Guardados persistentes sincronizados en LocalStorage
+        localStorage.setItem("le_inventory_v3", JSON.stringify(inventario));
+        localStorage.setItem("le_sales_v3", JSON.stringify(historialVentas));
+        localStorage.setItem("le_clients_v3", JSON.stringify(listaClientes));
+
+        alert(`¡Pedido Confirmado con Éxito para ${clienteNombre}!\nTotal de la Orden: $${totalPedido.toFixed(2)}\nYa fue enviado e impactó en el depósito.`);
+        
+        // Limpieza de formulario y reseteo de variables de sesión
+        document.getElementById('form-pedido').reset();
+        carritoCantidades = {};
+        renderCatalogoDinamico();
+    }
+
+    // Inicializar el catálogo dinámico apenas abre la página
+    renderCatalogoDinamico();
 </script>
 </body>
 </html>
