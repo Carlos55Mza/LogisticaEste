@@ -129,7 +129,7 @@
 
     <script>
         const SUBCATEGORIES = {
-            "Almacén": ["Aceites y Aderezos", "Arroz, Legumbres y Harinas", "Fideos y Pastas Secas", "Azúcar, Edulcorantes y Sal", "Yerbas, Cafés y Tés", "Galletitas y Golosinas", "Conservas y Enlatados", "Bebidas Sin Alcohol", "Bebidas Con Alcohol", "Materia Prima (A Granel)"],
+            "Almacén": ["Aceites y Aderezos", "Arroz, Legumbres y Harinas", "Fideos y Pastas Secas", "Azúcar, Edulcorantes y Sal", "Lácteos", "Yerbas, Cafés y Tés", "Galletitas y Golosinas", "Conservas y Enlatados", "Frutos secos y cereales", "Bebidas Sin Alcohol", "Bebidas Con Alcohol", "Materia Prima (A Granel)"],
             "Limpieza": ["Lavandinas y Desinfectantes", "Detergentes y Desengrasantes", "Jabón para Ropa y Suavizantes", "Limpiadores de Piso / Multiuso", "Insecticidas y Repelentes", "Rollos de Cocina y Papel Higiénico", "Bolsas de Consorcio", "Esponjas y Paños", "Materia Prima (A Granel)"]
         };
 
@@ -149,8 +149,11 @@
             inventory = [
                 { id: "1", rubro: "Almacén", subcategoria: "Yerbas, Cafés y Tés", nombre: "Yerba Mate Fraccionada 1kg", marca: "Logística Este", bulto: "Paquete x1kg", costo: 1200, precio: 1800, stock: 15, minimo: 20 },
                 { id: "2", rubro: "Almacén", subcategoria: "Materia Prima (A Granel)", nombre: "Yerba Compra Mayorista Originaria", marca: "Misiones Puro", bulto: "Bolsa de 50kg", costo: 45000, precio: 0, stock: 3, minimo: 1 },
-                { id: "3", rubro: "Limpieza", subcategoria: "Materia Prima (A Granel)", nombre: "Jabón Líquido Concentrado Industrial", marca: "Química Norte", bulto: "Tambor 200L", costo: 30000, precio: 0, stock: 1, minimo: 1 },
-                { id: "4", rubro: "Limpieza", subcategoria: "Jabón para Ropa y Suavizantes", nombre: "Jabón Líquido Suelto Premium 5L", marca: "Logística Este", bulto: "Bidón 5L", costo: 900, precio: 1600, stock: 12, minimo: 10 }
+		{ id: "3", rubro: "Almacén", subcategoria: "Lácteos", nombre: "Leche en Polvo 800g", marca: "Marca Premium", bulto: "Paquete x800g", costo: 2500, precio: 3800, stock: 20, minimo: 10 },
+		{ id: "4", rubro: "Almacén", subcategoria: "Lácteos", nombre: "Leche Líquida Entera 1L", marca: "Marca Premium", bulto: "Tetra Brik 1L", costo: 900, precio: 1300, stock: 24, minimo: 12 },
+		{ id: "5", rubro: "Almacén", subcategoria: "Frutos Secos", nombre: "Mix de Frutos Secos 500g", marca: "Logística Este", bulto: "Bolsa 500g", costo: 3000, precio: 4500, stock: 15, minimo: 5 },
+                { id: "6", rubro: "Limpieza", subcategoria: "Materia Prima (A Granel)", nombre: "Jabón Líquido Concentrado Industrial", marca: "Química Norte", bulto: "Tambor 200L", costo: 30000, precio: 0, stock: 1, minimo: 1 },
+                { id: "7", rubro: "Limpieza", subcategoria: "Jabón para Ropa y Suavizantes", nombre: "Jabón Líquido Suelto Premium 5L", marca: "Logística Este", bulto: "Bidón 5L", costo: 900, precio: 1600, stock: 12, minimo: 10 }
             ];
             localStorage.setItem("le_inventory_v3", JSON.stringify(inventory));
         }
@@ -163,18 +166,27 @@
         }
 
         // Manejo y Switch de Roles Seguro
-        function switchRole(role) {
-            currentUserRole = role;
-            if(role === 'client') {
-                document.getElementById("admin-stats-bar").style.display = "none";
-                currentSection = "catalogo_cliente";
-            } else {
-                document.getElementById("admin-stats-bar").style.display = "grid";
-                currentSection = "inventario";
-            }
-            renderTabsMenu();
-            renderAll();
+       function switchRole(role) {
+    if (role === 'admin') {
+        const password = prompt("Ingresá la clave de administrador:");
+        if (password !== "esteLogistica2026") { // Cambia "TuClaveSecreta123" por tu clave real
+            alert("Clave incorrecta. Acceso denegado.");
+            document.getElementById("role-switcher").value = "client"; // Regresa al rol de cliente
+            return;
         }
+    }
+    
+    currentUserRole = role;
+    if(role === 'client') {
+        document.getElementById("admin-stats-bar").style.display = "none";
+        currentSection = "catalogo_cliente";
+    } else {
+        document.getElementById("admin-stats-bar").style.display = "grid";
+        currentSection = "inventario";
+    }
+    renderTabsMenu();
+    renderAll();
+}
 
         function renderTabsMenu() {
             const tabsContainer = document.getElementById("header-nav-tabs");
